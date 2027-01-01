@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEMs Lab</title>
+<meta name="claude:search" content="An Arabic and English interactive lesson on high-entropy materials and alloys. Learners study the four core effects and crystal structures, run alloy and lattice simulators, pick materials for engineering cases, and take a quiz.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700&display=swap">
+<style>
+/* layout: sticky 5-stage rail, one stage visible at a time, numbered sections as stacked lab sheets */
+:root{--bg:#f2f5f9;--card:#fff;--ink:#17233a;--mut:#56657c;--line:#d6dee9;--navy:#14305c;--soft:#e8eef8;--hot:#b4620a;--ok:#19734f;--okbg:#e6f5ee;--bad:#a62639;--badbg:#fdeef0;--warnbg:#fff6e5;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.75 Cairo,system-ui,sans-serif;margin:0}
+html[lang=ar] .en,html[lang=en] .ar{display:none!important}
+h1,h2,h3{font-family:Alexandria,Cairo,sans-serif;color:var(--navy);line-height:1.35;margin:0 0 .5rem;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.3rem);font-weight:800}
+h2{font-size:1.45rem;unicode-bidi:plaintext}html[lang=ar] h2{text-align:right}h3{font-size:1.05rem}
+p{margin:0 0 .8rem;max-width:68ch}
+.wrap{max-width:1040px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:10px;align-items:center;padding-block:8px}
+.brand{font:800 1rem Alexandria,sans-serif;color:var(--navy);white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-weight:700;font-size:.9rem;padding:5px 11px;border-radius:99px}
+nav a b{font-size:.75rem;opacity:.7;margin-inline-end:4px}
+nav a.on{background:var(--navy);color:#fff}
+nav a.seen:not(.on){color:var(--ok)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;font-weight:700}
+button:hover{border-color:var(--navy)}
+button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+button.go{background:var(--navy);color:#fff;border-color:var(--navy);padding:10px 22px}
+:focus-visible{outline:3px solid #e39a3c;outline-offset:2px}
+main{padding-block:24px 40px}
+.view{display:flex;flex-direction:column;gap:20px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.tag{display:inline-block;font:700 .75rem Alexandria,Cairo,sans-serif;color:var(--hot);margin-bottom:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.grid>*{min-width:0}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.note{background:var(--warnbg);border-radius:10px;padding:10px 14px;font-size:.92rem}
+.res{border-radius:10px;padding:10px 14px;margin-top:10px;background:var(--soft)}
+.res.good{background:var(--okbg);color:var(--ok)}.res.no{background:var(--badbg);color:var(--bad)}
+.big{font:800 1.9rem Alexandria,sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.eq{direction:ltr;text-align:center;font:700 1.1rem ui-monospace,monospace;background:var(--soft);border-radius:8px;padding:10px;margin:10px 0;overflow-x:auto}
+input[type=range]{width:100%;accent-color:var(--navy)}
+input[type=number]{width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;direction:ltr}
+canvas{display:block;width:100%;border-radius:10px;background:#f7f9fc;border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{color:var(--navy);background:var(--soft)}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;direction:ltr;margin:8px 0}
+.bar span{color:#fff;font:700 .72rem/34px sans-serif;text-align:center;overflow:hidden;transition:width .25s}
+.hero{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:center}
+.by{border-inline-start:4px solid var(--hot);padding-inline-start:12px;font-size:.92rem;color:var(--mut)}
+.by strong{display:block;color:var(--ink);font-size:1.15rem}
+.next{display:flex;justify-content:flex-end}
+.opt{display:block;width:100%;text-align:start;margin-bottom:6px;font-weight:600}
+.opt.right{background:var(--okbg);border-color:var(--ok)}.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding-block:20px;border-top:1px solid var(--line)}
+footer ol{text-align:left;direction:ltr;font-size:.8rem}
+@media(max-width:600px){header .wrap{flex-wrap:wrap}nav{order:3;flex-basis:100%}.brand{flex:1}.sheet{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="brand">HEMs Lab</span>
+<nav id="nav"></nav>
+<button id="langBtn" type="button"><span class="ar">English</span><span class="en">العربية</span></button>
+</div></header>
+<main class="wrap" id="main">
+
+<!-- DISCOVER -->
+<div class="view" data-v="discover">
+<section class="hero">
+<div>
+<h1>High-Entropy Materials</h1>
+<p class="ar">ماذا يحدث لو صنعنا سبيكة بلا «عنصر أساسي» واحد، بل بخمسة عناصر تتقاسمها؟ ابدأ من الصفر، جرّب بنفسك، ثم اختبر فهمك.</p>
+<p class="en">What if an alloy had no single base element, but five that share it? Start from zero, experiment, then test yourself.</p>
+<div class="by"><strong dir="ltr" style="text-align:start">Zaiid Hourani</strong>
+<span class="ar">قسم الهندسة الصناعية والميكانيكية، جامعة العلوم التطبيقية الخاصة</span>
+<span class="en">Department of Industrial and Mechanical Engineering, Applied Science Private University</span></div>
+</div>
+<div><canvas id="heroC" height="260" style="height:260px"></canvas>
+<div class="row" style="margin-top:8px;justify-content:center"><button data-hero="0"><span class="ar">سبيكة تقليدية</span><span class="en">Conventional</span></button><button data-hero="1" class="on"><span class="ar">عالية الإنتروبيا</span><span class="en">High entropy</span></button></div></div>
+</section>
+
+<section class="sheet"><span class="tag">01</span><h2>What Are High-Entropy Materials?</h2>
+<div class="grid">
+<div class="box"><h3><span class="ar">ما المقصود بها؟</span><span class="en">What are they?</span></h3>
+<p class="ar">مواد تتكون من خمسة عناصر رئيسية أو أكثر، بنسب متساوية أو متقاربة (عادةً <span class="ltr">5–35 at.%</span> لكل عنصر). تشمل السبائك (HEAs) والسيراميك (HECs).</p>
+<p class="en">Materials built from five or more principal elements in equal or near-equal fractions (typically 5–35 at.% each). They include alloys (HEAs) and ceramics (HECs).</p></div>
+<div class="box"><h3><span class="ar">لماذا ظهرت الفكرة؟</span><span class="en">Why did the idea appear?</span></h3>
+<p class="ar">الطيران والطاقة والبيئات القاسية دفعت السبائك التقليدية نحو حدودها. في عام 2004 نشر فريقا Yeh وCantor، كلٌّ على حدة، دراسات عن سبائك متعددة العناصر الرئيسية، ففُتح فضاء ضخم من التراكيب لم يُستكشف.</p>
+<p class="en">Aerospace, energy and extreme environments pushed conventional alloys to their limits. In 2004 the groups of Yeh and Cantor independently published multi-principal-element alloys, opening a huge unexplored composition space.</p></div>
+<div class="box"><h3><span class="ar">ما معنى «الإنتروبيا»؟</span><span class="en">What is “entropy” here?</span></h3>
+<p class="ar">مقياس لعدد الطرق الممكنة لترتيب الذرات. كلما زادت أنواع الذرات وتقاربت نسبها، زادت طرق الترتيب، فترتفع إنتروبيا المزج.</p>
+<p class="en">A measure of how many ways the atoms can be arranged. More atom types in similar amounts means more arrangements, so higher mixing entropy.</p></div>
+</div></section>
+
+<section class="sheet"><span class="tag">02</span><h2>From Traditional Alloys to HEAs</h2>
+<p class="ar">اضغط على كل مرحلة ولاحظ كيف يتغير عدد العناصر الرئيسية والإنتروبيا.</p><p class="en">Tap each step and watch the number of principal elements and the entropy change.</p>
+<div class="row" id="evoBtns"></div><div id="evoOut"></div>
+<h3 style="margin-top:14px"><span class="ar">لماذا عدة عناصر رئيسية بدل عنصر واحد؟</span><span class="en">Why several principal elements?</span></h3>
+<p class="ar">في التصميم التقليدي نبدأ من عنصر أساسي ونعدّل خواصه بإضافات صغيرة، فنبقى قرب زوايا مخطط الأطوار. أما التصميم متعدد العناصر فيستكشف وسط المخطط، حيث توجد تراكيب كثيرة قد تجمع خواص يصعب جمعها.</p>
+<p class="en">Traditional design starts with one base element and tunes it with small additions, staying near the corners of the phase diagram. Multi-element design explores the centre, where many compositions may combine properties that are hard to get together.</p>
+<div class="scroll"><table><thead><tr><th><span class="ar">وجه المقارنة</span><span class="en">Feature</span></th><th><span class="ar">تقليدية</span><span class="en">Conventional</span></th><th>HEA</th></tr></thead><tbody id="cmp"></tbody></table></div>
+</section>
+</div>
+
+<!-- UNDERSTAND -->
+<div class="view" data-v="understand" hidden>
+<section class="sheet"><span class="tag">03</span><h2>The Four Core Effects</h2>
+<p class="ar">أربع فرضيات لتفسير سلوك هذه المواد. قوة الأدلة تختلف من تأثير لآخر.</p><p class="en">Four proposed explanations for how these materials behave. The evidence is not equally strong for all of them.</p>
+<div class="grid">
+<div class="box"><h3 dir="ltr" style="text-align:start">1. High Entropy Effect</h3>
+<p class="ar">إنتروبيا المزج العالية تخفض طاقة جيبس، فقد تفضّل محلولاً صلباً بسيطاً على مركّب بين فلزي هش.</p><p class="en">High mixing entropy lowers Gibbs energy and can favour a simple solid solution over a brittle intermetallic.</p>
+<div class="eq">ΔG = ΔH − TΔS</div>
+<label><span class="ar">درجة الحرارة</span><span class="en">Temperature</span>: <b class="ltr" id="tV"></b><input type="range" id="tS" min="300" max="1600" step="10" value="600"></label>
+<label><span class="ar">عدد العناصر المتساوية</span><span class="en">Equal elements</span>: <b id="nV"></b><input type="range" id="nS" min="2" max="6" value="5"></label>
+<div id="gOut" class="res"></div><small><span class="ar">قيم ΔH هنا افتراضية للتوضيح: المحلول <span class="ltr">−5</span>، المركّب <span class="ltr">−18 kJ/mol</span> (بإهمال إنتروبيا المركّب).</span><span class="en">ΔH values are illustrative: solution −5, intermetallic −18 kJ/mol (compound entropy neglected).</span></small></div>
+
+<div class="box"><h3 dir="ltr" style="text-align:start">2. Lattice Distortion Effect</h3>
+<p class="ar">ذرات بأحجام مختلفة تتشارك الشبكة نفسها فتنزاح عن مواقعها المثالية، وهذا يعيق حركة الانخلاعات ويزيد المقاومة.</p><p class="en">Atoms of different sizes share one lattice and shift off their ideal sites. This hinders dislocations and adds strength.</p>
+<canvas id="distC" style="height:170px"></canvas>
+<label><span class="ar">الفرق في أحجام الذرات</span><span class="en">Size difference</span><input type="range" id="distS" min="0" max="100" value="40"></label>
+<small><span class="ar">ستتحكم بكل ذرة بنفسك في مرحلة «استكشف».</span><span class="en">You will control single atoms in the Explore stage.</span></small></div>
+
+<div class="box"><h3 dir="ltr" style="text-align:start">3. Sluggish Diffusion Effect</h3>
+<p class="ar">الفرضية: اختلاف طاقة المواقع «يحبس» الذرات فيبطئ الانتشار.</p><p class="en">The hypothesis: uneven site energies trap atoms and slow diffusion.</p>
+<canvas id="diffC" style="height:170px"></canvas>
+<p class="note" style="margin-top:8px"><span class="ar">هذا تأثير <b>غير مثبت</b>. مراجعة لبيانات الانتشار (Dąbrowa 2020) لم تجد دليلاً تجريبياً عليه في معاملات الانتشار الذاتي والمُتتبِّع. الرسم يوضح الفكرة المقترحة فقط.</span><span class="en"><b>Not established.</b> A review of diffusion data (Dąbrowa 2020) found no experimental evidence for it in tracer and self-diffusivities. The animation only shows the proposed idea.</span></p></div>
+
+<div class="box"><h3 dir="ltr" style="text-align:start">4. Cocktail Effect</h3>
+<p class="ar">قد تختلف خاصية السبيكة عن المتوسط الموزون لعناصرها بسبب التفاعل بينها. هو وصف نوعي وليس قانوناً للتنبؤ.</p><p class="en">A property can differ from the weighted average of the elements because they interact. It is a qualitative idea, not a predictive law.</p>
+<canvas id="cockC" style="height:170px"></canvas>
+<label><span class="ar">أثر التفاعل بين العناصر (تخطيطي)</span><span class="en">Element interaction (schematic)</span><input type="range" id="cockS" min="-40" max="60" value="30"></label></div>
+</div></section>
+
+<section class="sheet"><span class="tag">04</span><h2>Crystal Structures</h2>
+<p class="ar">اسحب على الشكل لتدويره.</p><p class="en">Drag the cell to rotate it.</p>
+<div class="grid"><div><div class="row"><button data-cell="FCC" class="on">FCC</button><button data-cell="BCC">BCC</button><button data-cell="HCP">HCP</button></div><canvas id="cellC" style="height:280px;touch-action:none"></canvas></div><div id="cellInfo"></div></div>
+<h3 style="margin-top:18px"><span class="ar">كيف يغيّر التركيب البنية؟ جرّب <span class="ltr">AlxCoCrFeNi</span></span><span class="en">How composition changes structure: AlxCoCrFeNi</span></h3>
+<p class="ar">قاعدة تجريبية (Guo وزملاؤه 2011) تعتمد على متوسط إلكترونات التكافؤ VEC: عند <span class="ltr">≥ 8</span> تميل إلى FCC، وتحت <span class="ltr">6.87</span> تميل إلى BCC، وبينهما خليط.</p>
+<p class="en">An empirical rule (Guo et al. 2011) uses the average valence electron concentration: VEC ≥ 8 tends to FCC, below 6.87 to BCC, in between a mix.</p>
+<label><span class="ar">كمية الألمنيوم x</span><span class="en">Aluminium amount x</span>: <b class="ltr" id="alV"></b><input type="range" id="alS" min="0" max="2" step="0.1" value="0"></label><div id="alOut" class="res"></div></section>
+</div>
+
+<!-- EXPLORE -->
+<div class="view" data-v="explore" hidden>
+<section class="sheet"><span class="tag">Interactive 01</span><h2>Build Your Own Alloy</h2>
+<p class="ar">اختر خمسة عناصر (ألغِ واحداً لتختار غيره)، وغيّر نسبها، وتابع حساب الإنتروبيا المثالية خطوة بخطوة.</p><p class="en">Pick five elements (remove one to add another), change their amounts and follow the ideal entropy calculation.</p>
+<div class="row" id="pick"></div><div id="sliders"></div><div class="row"><button id="eq"><span class="ar">نسب متساوية</span><span class="en">Equimolar</span></button></div>
+<div id="bar" class="bar"></div><div id="alloyOut"></div></section>
+
+<section class="sheet"><span class="tag">Interactive 02</span><h2>Atomic Lattice Simulator</h2>
+<p class="ar">اختر حجم ذرة ثم اضغط على الشبكة لاستبدال الذرات. راقب كيف تنحني الخطوط حولها.</p><p class="en">Pick an atom size, then tap atoms to replace them. Watch the grid lines bend.</p>
+<div class="row" id="brush"></div><canvas id="latC" style="height:380px;touch-action:manipulation"></canvas>
+<div class="row" style="margin-top:10px"><button id="latRand"><span class="ar">خلط عشوائي (HEA)</span><span class="en">Random mix (HEA)</span></button><button id="latReset"><span class="ar">شبكة منتظمة</span><span class="en">Perfect lattice</span></button></div><div id="latOut" class="res"></div></section>
+
+<section class="sheet"><span class="tag">Materials Explorer</span><h2><span class="ar">مستكشف السبائك</span><span class="en">Known alloys</span></h2>
+<div class="row" id="filt"></div><div class="grid" id="mats"></div></section>
+</div>
+
+<!-- APPLY -->
+<div class="view" data-v="apply" hidden>
+<section class="sheet"><span class="tag">05</span><h2>Properties and Advantages</h2>
+<p class="note"><span class="ar">هذه خصائص <b>محتملة</b>. تعتمد على التركيب وطريقة التصنيع والمعالجة، وليست مضمونة في كل مادة عالية الإنتروبيا.</span><span class="en">These are <b>potential</b> properties. They depend on composition and processing and are not guaranteed in every high-entropy material.</span></p>
+<div class="row" id="propBtns" style="margin-top:12px"></div><div id="propOut" class="res"></div></section>
+<section class="sheet"><span class="tag">06</span><h2>Real-World Applications</h2>
+<p class="ar">حتى الآن لا يوجد تطبيق تجاري رئيسي واضح لسبائك HEA (مراجعة Miracle في MRS Bulletin، 2025). لذلك نفصل بين ما يُستخدم صناعياً اليوم وما يُبحث فيه.</p>
+<p class="en">There is no clear major commercial HEA application yet (Miracle, MRS Bulletin 2025). So we separate what industry uses today from what is being researched.</p>
+<div class="scroll"><table><thead><tr><th><span class="ar">المجال</span><span class="en">Field</span></th><th><span class="ar">المثبت صناعياً اليوم</span><span class="en">Proven in industry today</span></th><th><span class="ar">HEAs: قيد البحث</span><span class="en">HEAs: research stage</span></th></tr></thead><tbody id="apps"></tbody></table></div></section>
+<section class="sheet"><span class="tag">Interactive 03</span><h2>Choose the Right Material</h2><div id="cases"></div></section>
+</div>
+
+<!-- CHALLENGE -->
+<div class="view" data-v="challenge" hidden>
+<section class="sheet"><span class="tag">07</span><h2>Test Your Knowledge</h2>
+<div class="row"><b><span class="ar">النتيجة</span><span class="en">Score</span>: <span class="ltr" id="score"></span></b><button id="retry"><span class="ar">إعادة المحاولة</span><span class="en">Try again</span></button></div>
+<div id="quiz" class="grid"></div></section>
+<section class="sheet"><h2><span class="ar">تحديات تطبيقية</span><span class="en">Applied challenges</span></h2><div id="chal" class="grid"></div></section>
+</div>
+<div class="next"><button class="go" id="nextBtn"></button></div>
+</main>
+<footer class="wrap">
+<p style="margin:auto">© 2026 <b class="ltr">Zaiid Hourani</b></p>
+<p style="margin:auto" class="ar">محتوى تعليمي مبسّط، ولا يُغني عن البيانات التجريبية أو حسابات CALPHAD.</p><p style="margin:auto" class="en">Simplified teaching material; it does not replace experimental data or CALPHAD.</p>
+<details><summary><span class="ar">المراجع</span><span class="en">References</span></summary><ol>
+<li>J.-W. Yeh et al., Adv. Eng. Mater. 6 (2004) 299.</li><li>B. Cantor et al., Mater. Sci. Eng. A 375–377 (2004) 213.</li><li>X. Yang, Y. Zhang, Mater. Chem. Phys. 132 (2012) 233.</li><li>S. Guo, C. Ng, J. Lu, C. T. Liu, J. Appl. Phys. 109 (2011) 103505.</li><li>J. Dąbrowa, M. Danielewski, Metals 10 (2020) 347.</li><li>B. Gludovatz et al., Science 345 (2014) 1153.</li><li>O. N. Senkov et al., Intermetallics 19 (2011) 698.</li><li>O. N. Senkov et al., TaNbHfZrTi, J. Alloys Compd. (2011).</li><li>Y. Lu et al., Sci. Rep. 4 (2014) 6200.</li><li>M. Feuerbacher et al., Mater. Res. Lett. 3 (2015) 1.</li><li>D. B. Miracle, MRS Bulletin (2025).</li><li>D. B. Miracle, O. N. Senkov, Acta Mater. 122 (2017) 448.</li></ol></details>
+</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const b=(a,e)=>`<span class="ar">${a}</span><span class="en">${e}</span>`;
+const L=s=>`<span class="ltr">${s}</span>`;
+const root=document.documentElement;
+let lang='ar';try{lang=localStorage.getItem('hemLang')||'ar'}catch(_){}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* element data: radius pm, valence electrons, colour */
+const EL={Al:[143,3,'#7a8699'],Ti:[147,4,'#2F7D8A'],V:[134,5,'#7b6a1f'],Cr:[128,6,'#2F6F9F'],Mn:[127,7,'#9C4A5E'],Fe:[126,8,'#5A6C7D'],Co:[125,9,'#4B5FA6'],Ni:[124,10,'#2A7B67'],Cu:[128,11,'#a85a32'],Nb:[146,5,'#6B4E8C'],Mo:[139,6,'#3F5E5A'],W:[139,6,'#A3701A']};
+const norm=o=>{const t=Object.values(o).reduce((a,c)=>a+c,0);return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v/t]))};
+const entropy=f=>-Object.values(f).reduce((s,c)=>s+(c>0?c*Math.log(c):0),0);
+const sClass=s=>s>=1.5?b('إنتروبيا عالية','High entropy'):s>=1?b('إنتروبيا متوسطة','Medium entropy'):b('إنتروبيا منخفضة','Low entropy');
+const structOf=v=>v>=8?'FCC':v<6.87?'BCC':'FCC + BCC';
+
+/* canvas helper: returns ctx sized in CSS px */
+function fit(c){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(!w)return null;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function dot(x,px,py,r,col){x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=col;x.fill();x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke()}
+const rnd=i=>{const v=Math.sin(i*91.7+13.1)*43758.5;return v-Math.floor(v)};
+const PAL=['#2F6F9F','#9C4A5E','#2A7B67','#A3701A','#6B4E8C'];
+
+/* stages */
+const STAGES=[['discover','اكتشف','Discover'],['understand','افهم','Understand'],['explore','استكشف','Explore'],['apply','طبّق','Apply'],['challenge','تحدَّ','Challenge']];
+let cur='discover';const seen=new Set();
+$('#nav').innerHTML=STAGES.map((s,i)=>`<a href="#${s[0]}"><b>${i+1}</b>${b(s[1],s[2])}</a>`).join('');
+function show(id,scroll){
+ cur=STAGES.some(s=>s[0]===id)?id:'discover';seen.add(cur);
+ $$('.view').forEach(v=>v.hidden=v.dataset.v!==cur);
+ $$('#nav a').forEach(a=>{const k=a.hash.slice(1);a.classList.toggle('on',k===cur);a.classList.toggle('seen',seen.has(k))});
+ const n=STAGES[STAGES.findIndex(s=>s[0]===cur)+1];
+ $('#nextBtn').hidden=!n;if(n){$('#nextBtn').innerHTML=b(`التالي: ${n[1]} ←`,`Next: ${n[2]} →`);$('#nextBtn').onclick=()=>{location.hash=n[0]}}
+ if(cur==='explore')drawLat();
+ if(cur==='understand'){drawDist();drawCock();drawCell()}
+ if(scroll)window.scrollTo(0,0);
+}
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+
+function setLang(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('hemLang',l)}catch(_){}}
+$('#langBtn').onclick=()=>setLang(lang==='ar'?'en':'ar');
+
+/* 01 hero */
+let hero=1;$$('[data-hero]').forEach(btn=>btn.onclick=()=>{hero=+btn.dataset.hero;$$('[data-hero]').forEach(x=>x.classList.toggle('on',x===btn))});
+function drawHero(t){const r=fit($('#heroC'));if(!r)return;const[x,w,h]=r,C=8,R=5;
+ for(let j=0;j<R;j++)for(let i=0;i<C;i++){const n=j*C+i,k=Math.floor(rnd(n)*5);let px=w*(i+1)/(C+1),py=h*(j+1)/(R+1),rad=Math.min(w/24,15),col='#4a607a';
+  if(hero){px+=(rnd(n+50)-.5)*11+Math.sin(t/600+n)*1.2;py+=(rnd(n+99)-.5)*11+Math.cos(t/700+n)*1.2;rad*=[.8,.92,1,1.14,1.28][k];col=PAL[k]}else if(n%13===5){col='#c8741a';rad*=.75}
+  dot(x,px,py,rad,col)}}
+
+/* 02 evolution */
+const EVO=[[b('فولاذ','Steel'),{Fe:86,Cr:10,Ni:4},b('عنصر أساسي واحد (الحديد) مع إضافات صغيرة.','One base element (iron) with small additions.')],
+ [b('نحاس أصفر','Brass'),{Cu:70,Ni:0,Al:0},b('',' ')],
+ [b('ثلاثية CoCrNi','Ternary CoCrNi'),{Co:1,Cr:1,Ni:1},b('ثلاثة عناصر رئيسية: سبيكة متعددة العناصر متوسطة الإنتروبيا (MEA).','Three principal elements: a medium-entropy multi-element alloy.')],
+ [b('خماسية Cantor','Quinary Cantor'),{Co:1,Cr:1,Fe:1,Mn:1,Ni:1},b('خمسة عناصر رئيسية بنسب متساوية: سبيكة عالية الإنتروبيا.','Five principal elements in equal amounts: a high-entropy alloy.')]];
+EL.Zn=[134,12,'#6d8a96'];
+EVO[1]=[b('نحاس أصفر','Brass'),{Cu:70,Zn:30},b('عنصران، والنحاس هو الأساس.','Two elements, with copper as the base.')];
+$('#evoBtns').innerHTML=EVO.map((e,i)=>`<button data-evo="${i}">${e[0]}</button>`).join('');
+const barHTML=f=>Object.entries(f).map(([k,v])=>`<span style="width:${v*100}%;background:${EL[k][2]}">${k} ${Math.round(v*100)}</span>`).join('');
+function evo(i){const f=norm(EVO[i][1]),s=entropy(f);$$('[data-evo]').forEach((x,j)=>x.classList.toggle('on',i===j));
+ $('#evoOut').innerHTML=`<div class="bar">${barHTML(f)}</div><div class="row"><span class="big ltr">${s.toFixed(2)}R</span><b>${sClass(s)}</b></div><p>${EVO[i][2]}</p>`}
+$$('[data-evo]').forEach((x,i)=>x.onclick=()=>evo(i));evo(0);
+$('#cmp').innerHTML=[[b('العناصر الرئيسية','Principal elements'),b('1 (أحياناً 2)','1 (sometimes 2)'),b('5 أو أكثر','5 or more')],[b('النسب','Fractions'),b('إضافات صغيرة','Minor additions'),L('5–35 at.%')],[b('إنتروبيا المزج','Mixing entropy'),b(`منخفضة غالباً (${L('< 1R')})`,'Usually low (< 1R)'),b(`عالية (${L('≥ 1.5R')})`,'High (≥ 1.5R)')],[b('البنية المجهرية','Microstructure'),b('كثيراً ما تحتوي رواسب بين فلزية','Often has intermetallic precipitates'),b('قد تكوّن محلولاً صلباً بسيطاً، وقد تكون متعددة الأطوار','Can form simple solid solutions; multiphase also occurs')]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* 03 effects */
+function gibbs(){const T=+$('#tS').value,n=+$('#nS').value,s=Math.log(n),gs=-5-T*8.314*s/1000,gi=-18,win=gs<gi;
+ $('#tV').textContent=T+' K';$('#nV').textContent=n;
+ $('#gOut').className='res '+(win?'good':'no');
+ $('#gOut').innerHTML=`${b('المحلول الصلب','Solid solution')}: ${L(gs.toFixed(1)+' kJ/mol')}<br>${b('المركّب بين الفلزي','Intermetallic')}: ${L(gi.toFixed(1)+' kJ/mol')}<br><b>${win?b('المحلول الصلب هو المفضّل','The solid solution is favoured'):b('المركّب هو المفضّل','The intermetallic is favoured')}</b>`}
+$('#tS').oninput=$('#nS').oninput=gibbs;gibbs();
+function drawDist(){const r=fit($('#distC'));if(!r)return;const[x,w,h]=r,k=$('#distS').value/100,C=6,R=4,P=[];
+ for(let j=0;j<R;j++)for(let i=0;i<C;i++){const n=j*C+i,q=rnd(n+7)-.5;P.push([w*(i+1)/(C+1)+(rnd(n+3)-.5)*22*k,h*(j+1)/(R+1)+(rnd(n+4)-.5)*22*k,11+q*11*k,PAL[k?Math.floor(rnd(n)*5):0]])}
+ x.strokeStyle='#9fb0c6';x.beginPath();P.forEach((p,n)=>{if(n%C<C-1){x.moveTo(p[0],p[1]);x.lineTo(P[n+1][0],P[n+1][1])}if(P[n+C]){x.moveTo(p[0],p[1]);x.lineTo(P[n+C][0],P[n+C][1])}});x.stroke();P.forEach(p=>dot(x,...p))}
+$('#distS').oninput=drawDist;
+const walkers=[0,1].map(()=>({x:5,y:3,n:0,tr:[]}));let lastStep=0;
+function drawDiff(t){const r=fit($('#diffC'));if(!r)return;const[x,w,h]=r,hw=w/2,C=10,R=7;
+ if(t-lastStep>170&&!still){lastStep=t;walkers.forEach((a,k)=>{const barrier=k?rnd(a.x*31+a.y*7):0;if(Math.random()<(k?1-barrier*.95:1)){const d=[[1,0],[-1,0],[0,1],[0,-1]][Math.random()*4|0];a.x=Math.max(0,Math.min(C-1,a.x+d[0]));a.y=Math.max(0,Math.min(R-1,a.y+d[1]));a.n++;a.tr.push([a.x,a.y]);if(a.tr.length>14)a.tr.shift()}})}
+ walkers.forEach((a,k)=>{const P=(i,j)=>[k*hw+hw*(i+1)/(C+1),(h-18)*(j+1)/(R+1)];
+  for(let j=0;j<R;j++)for(let i=0;i<C;i++)dot(x,...P(i,j),4,k?`hsl(28 60% ${88-rnd(i*31+j*7)*40}%)`:'#c9d4e3');
+  x.strokeStyle='#14305c';x.lineWidth=1.5;x.beginPath();a.tr.forEach((q,i)=>i?x.lineTo(...P(...q)):x.moveTo(...P(...q)));x.stroke();dot(x,...P(a.x,a.y),7,'#a62639');
+  x.fillStyle='#56657c';x.font='12px Cairo,sans-serif';x.textAlign='center';x.fillText(k?(lang==='ar'?'طاقة مواقع متفاوتة':'uneven site energy'):(lang==='ar'?'طاقة مواقع متساوية':'even site energy'),k*hw+hw/2,h-6)})}
+function drawCock(){const r=fit($('#cockC'));if(!r)return;const[x,w,h]=r,v=[30,70,45,60,40],avg=49,act=avg+ +$('#cockS').value*.8,n=7,bw=w/(n+1.5);
+ const bar=(i,val,col,label)=>{const bh=val/100*(h-40),px=bw*(i+.5);x.fillStyle=col;x.fillRect(px,h-22-bh,bw*.7,bh);x.fillStyle='#56657c';x.font='11px Cairo,sans-serif';x.textAlign='center';x.fillText(label,px+bw*.35,h-7)};
+ v.forEach((q,i)=>bar(i,q,'#b9c6da','ABCDE'[i]));bar(5.6,avg,'#56657c',lang==='ar'?'المتوسط':'average');bar(6.8,Math.max(5,act),'#b4620a',lang==='ar'?'الفعلي':'actual')}
+$('#cockS').oninput=drawCock;
+
+/* 04 cells */
+let cell='FCC',ang=.6,tilt=.35,drag=null;
+const cube=[];for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1])cube.push([i,j,k]);
+const faces=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const hex=y=>[0,1,2,3,4,5].map(i=>[1.15*Math.cos(i*Math.PI/3),y,1.15*Math.sin(i*Math.PI/3)]);
+const CELLS={FCC:{p:[...cube,...faces]},BCC:{p:[...cube,[0,0,0]]},HCP:{p:[...hex(-1),...hex(1),[0,-1,0],[0,1,0],...[0,1,2].map(i=>{const a=Math.PI/6+i*2*Math.PI/3;return[.66*Math.cos(a),0,.66*Math.sin(a)]})]}};
+function drawCell(){const r=fit($('#cellC'));if(!r)return;const[x,w,h]=r,s=Math.min(w,h)*.27;
+ const pr=([a,y,c])=>{const X=a*Math.cos(ang)-c*Math.sin(ang),Z=a*Math.sin(ang)+c*Math.cos(ang),Y=y*Math.cos(tilt)-Z*Math.sin(tilt),D=y*Math.sin(tilt)+Z*Math.cos(tilt);return[w/2+X*s,h/2+Y*s,D]};
+ const edges=[];if(cell==='HCP'){const t=hex(1),u=hex(-1);for(let i=0;i<6;i++)edges.push([t[i],t[(i+1)%6]],[u[i],u[(i+1)%6]],[t[i],u[i]])}else cube.forEach((a,i)=>cube.slice(i+1).forEach(c=>{if(a.filter((v,k)=>v!==c[k]).length===1)edges.push([a,c])}));
+ x.strokeStyle='#8a9ab3';x.lineWidth=1.3;edges.forEach(([a,c])=>{x.beginPath();x.moveTo(...pr(a).slice(0,2));x.lineTo(...pr(c).slice(0,2));x.stroke()});
+ CELLS[cell].p.map((p,i)=>[pr(p),i]).sort((a,c)=>a[0][2]-c[0][2]).forEach(([q,i])=>dot(x,q[0],q[1],(10+q[2]*2)*Math.min(1,w/300),PAL[Math.floor(rnd(i+2)*5)]))}
+const INFO={FCC:[b('مكعب مركزي الأوجه','Face-centred cubic'),4,12,'74%',b('ذرات في الزوايا ومراكز الأوجه. أنظمة انزلاق كثيرة، لذلك تكون غالباً لدنة.','Atoms at corners and face centres. Many slip systems, so usually ductile.'),'Cantor (CoCrFeMnNi)'],
+ BCC:[b('مكعب مركزي الجسم','Body-centred cubic'),2,8,'68%',b('ذرات في الزوايا وواحدة في المركز. غالباً أقوى وأقل لدونة، خصوصاً في البرودة.','Corner atoms plus one in the centre. Often stronger and less ductile, especially when cold.'),'NbMoTaW, HfNbTaTiZr'],
+ HCP:[b('سداسي متراص','Hexagonal close-packed'),6,12,'74%',b('طبقات سداسية متراصة. أنظمة انزلاق سهلة أقل من FCC، وهي الأقل شيوعاً بين HEAs.','Stacked close-packed hexagonal layers. Fewer easy slip systems than FCC; the least common among HEAs.'),'HoDyYGdTb']};
+function cellSel(k){cell=k;$$('[data-cell]').forEach(x=>x.classList.toggle('on',x.dataset.cell===k));const i=INFO[k];
+ $('#cellInfo').innerHTML=`<h3>${k}: ${i[0]}</h3><p>${i[4]}</p><p>${b('ذرات لكل خلية','Atoms per cell')}: <b>${i[1]}</b><br>${b('رقم التناسق','Coordination number')}: <b>${i[2]}</b><br>${b('معامل التعبئة','Packing factor')}: <b class="ltr">${i[3]}</b><br>${b('مثال','Example')}: <b class="ltr">${i[5]}</b></p><p><small>${b('الألوان تمثل عناصر مختلفة موزعة عشوائياً على المواقع.','Colours show different elements placed randomly on the sites.')}</small></p>`;drawCell()}
+$$('[data-cell]').forEach(x=>x.onclick=()=>cellSel(x.dataset.cell));cellSel('FCC');
+const cc=$('#cellC');cc.onpointerdown=e=>{drag=[e.clientX,e.clientY];cc.setPointerCapture(e.pointerId)};cc.onpointerup=cc.onpointercancel=()=>drag=null;
+cc.onpointermove=e=>{if(!drag)return;ang+=(e.clientX-drag[0])*.01;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];drawCell()};
+function al(){const v=+$('#alS').value,f=norm({Al:v,Co:1,Cr:1,Fe:1,Ni:1}),vec=Object.entries(f).reduce((s,[k,c])=>s+c*EL[k][1],0);$('#alV').textContent=v.toFixed(1);
+ $('#alOut').innerHTML=`VEC = <b class="ltr">${vec.toFixed(2)}</b> → <b class="ltr">${structOf(vec)}</b><br><small>${b('الألمنيوم ذرة كبيرة قليلة إلكترونات التكافؤ، فزيادته تدفع البنية نحو BCC.','Aluminium is large with few valence electrons, so adding it pushes toward BCC.')}</small>`}
+$('#alS').oninput=al;al();
+
+/* lab 01 */
+let mix={Co:20,Cr:20,Fe:20,Mn:20,Ni:20};
+const POOL=['Al','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Nb','Mo','W'];
+function lab(){
+ $('#pick').innerHTML=POOL.map(k=>`<button data-p="${k}" class="${k in mix?'on':''}" aria-pressed="${k in mix}">${k}</button>`).join('');
+ $$('[data-p]').forEach(x=>x.onclick=()=>{const k=x.dataset.p;if(k in mix)delete mix[k];else if(Object.keys(mix).length<5)mix[k]=20;lab()});
+ $('#sliders').innerHTML=Object.keys(mix).map(k=>`<label dir="ltr" style="display:flex;gap:10px;align-items:center"><b style="width:30px;color:${EL[k][2]}">${k}</b><input type="range" min="1" max="100" value="${mix[k]}" data-s="${k}"></label>`).join('');
+ $$('[data-s]').forEach(x=>x.oninput=()=>{mix[x.dataset.s]=+x.value;labOut()});labOut()}
+function labOut(){const n=Object.keys(mix).length;
+ if(n<5){$('#bar').innerHTML='';$('#alloyOut').innerHTML=`<div class="res">${b(`اختر ${5-n} عنصر إضافي.`,`Pick ${5-n} more.`)}</div>`;return}
+ const f=norm(mix),s=entropy(f),rb=Object.entries(f).reduce((a,[k,c])=>a+c*EL[k][0],0),d=Math.sqrt(Object.entries(f).reduce((a,[k,c])=>a+c*(1-EL[k][0]/rb)**2,0))*100,vec=Object.entries(f).reduce((a,[k,c])=>a+c*EL[k][1],0),out=Object.values(f).some(c=>c<.05||c>.35);
+ $('#bar').innerHTML=barHTML(f);
+ $('#alloyOut').innerHTML=`<div class="eq">ΔS_mix = −R Σ cᵢ ln cᵢ</div><div class="scroll"><table dir="ltr"><tr><th>Element</th><th>cᵢ</th><th>−cᵢ ln cᵢ</th></tr>${Object.entries(f).map(([k,c])=>`<tr><td>${k}</td><td>${c.toFixed(3)}</td><td>${(-c*Math.log(c)).toFixed(3)}</td></tr>`).join('')}</table></div>
+ <div class="grid" style="margin-top:12px"><div class="box">ΔS_mix<div class="big ltr">${s.toFixed(2)}R</div>${L((s*8.314).toFixed(2)+' J/mol·K')}<br><small>${b('الحد الأقصى لخمسة عناصر','Maximum for five')}: ${L('ln 5 = 1.61R')}</small></div>
+ <div class="box">${b('فرق الحجم الذري','Size mismatch')} δ<div class="big ltr">${d.toFixed(1)}%</div><small>${d<=6.6?b(`ضمن المعيار ${L('≤ 6.6%')}`,'Within the ≤ 6.6% criterion'):b(`أعلى من ${L('6.6%')}`,'Above 6.6%')}</small></div>
+ <div class="box">VEC<div class="big ltr">${vec.toFixed(2)}</div><small>${b('مؤشر تقريبي','Rough indicator')}: ${L(structOf(vec))}</small></div></div>
+ <div class="res ${s>=1.5&&!out?'good':''}">${sClass(s)}. ${out?b(`بعض النسب خارج المجال المعتاد ${L('5–35%')}.`,'Some fractions are outside the usual 5–35% range.'):b('كل النسب ضمن المجال المعتاد.','All fractions are in the usual range.')} ${b('الإنتروبيا وحدها لا تضمن طوراً واحداً.','Entropy alone does not guarantee a single phase.')}</div>`}
+$('#eq').onclick=()=>{for(const k in mix)mix[k]=20;lab()};lab();
+
+/* lab 02: spring lattice */
+const SIZES=[[.78,'#2A7B67',b('صغيرة','Small')],[1,'#5A6C7D',b('أساسية','Host')],[1.22,'#A3701A',b('كبيرة','Large')],[1.4,'#9C4A5E',b('كبيرة جداً','Very large')]];
+const GC=9,GR=7;let brush=2,atoms=Array(GC*GR).fill(1),pos=[];
+$('#brush').innerHTML=SIZES.map((s,i)=>`<button data-b="${i}" class="${i===brush?'on':''}">${s[2]}</button>`).join('');
+$$('[data-b]').forEach(x=>x.onclick=()=>{brush=+x.dataset.b;$$('[data-b]').forEach(y=>y.classList.toggle('on',y===x))});
+function relax(){const P=atoms.map((_,n)=>[n%GC,n/GC|0]);
+ for(let it=0;it<250;it++)for(let n=0;n<P.length;n++){const i=n%GC,j=n/GC|0;let sx=0,sy=0,c=0;
+  for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=i+di,bb=j+dj;if(a<0||bb<0||a>=GC||bb>=GR)continue;const m=bb*GC+a,dx=P[n][0]-P[m][0],dy=P[n][1]-P[m][1],l=Math.hypot(dx,dy)||1,rest=Math.hypot(di,dj)*(SIZES[atoms[n]][0]+SIZES[atoms[m]][0])/2,wt=di&&dj?.5:1;sx+=wt*(P[m][0]+dx/l*rest);sy+=wt*(P[m][1]+dy/l*rest);c+=wt}
+  sx+=.15*i;sy+=.15*j;c+=.15;P[n]=[sx/c,sy/c]}pos=P}
+let geo;
+function drawLat(){const r=fit($('#latC'));if(!r)return;const[x,w,h]=r,u=Math.min(w/(GC+.8),h/(GR+.8)),ox=(w-u*(GC-1))/2,oy=(h-u*(GR-1))/2,S=p=>[ox+p[0]*u,oy+p[1]*u];geo=S;
+ x.strokeStyle='#9fb0c6';x.beginPath();pos.forEach((p,n)=>{if(n%GC<GC-1){x.moveTo(...S(p));x.lineTo(...S(pos[n+1]))}if(pos[n+GC]){x.moveTo(...S(p));x.lineTo(...S(pos[n+GC]))}});x.stroke();
+ pos.forEach((p,n)=>dot(x,...S(p),u*.33*SIZES[atoms[n]][0],SIZES[atoms[n]][1]))}
+function latUpdate(){relax();drawLat();const rs=atoms.map(a=>SIZES[a][0]),rb=rs.reduce((a,c)=>a+c,0)/rs.length,d=Math.sqrt(rs.reduce((a,c)=>a+(1-c/rb)**2,0)/rs.length)*100,sh=pos.reduce((a,p,n)=>a+Math.hypot(p[0]-n%GC,p[1]-(n/GC|0)),0)/pos.length*100;
+ $('#latOut').innerHTML=`δ = <b class="ltr">${d.toFixed(1)}%</b> · ${b('متوسط إزاحة الذرات','Mean atom shift')}: <b class="ltr">${sh.toFixed(1)}%</b> ${b('من المسافة بين الذرات','of the spacing')}<br><small>${d<.1?b('شبكة منتظمة: الانخلاعات تتحرك بسهولة نسبياً.','A regular lattice: dislocations move relatively easily.'):d<=6.6?b('تشوّه معتدل يعيق الانخلاعات.','Moderate distortion that hinders dislocations.'):b('تشوّه كبير: في السبائك الحقيقية يزداد احتمال تكوّن أطوار أخرى. الأحجام هنا مبالغ بها للتوضيح.','Large distortion: in real alloys other phases become more likely. Sizes here are exaggerated.')}</small>`}
+$('#latC').onclick=e=>{const c=$('#latC').getBoundingClientRect();let best=0,bd=1e9;pos.forEach((p,n)=>{const q=geo(p),d=Math.hypot(e.clientX-c.left-q[0],e.clientY-c.top-q[1]);if(d<bd){bd=d;best=n}});atoms[best]=brush;latUpdate()};
+$('#latRand').onclick=()=>{atoms=atoms.map(()=>[0,1,2][Math.random()*3|0]);latUpdate()};
+$('#latReset').onclick=()=>{atoms.fill(1);latUpdate()};latUpdate();
+
+/* materials */
+const MATS=[['Cantor alloy','CoCrFeMnNi',{Co:1,Cr:1,Fe:1,Mn:1,Ni:1},'FCC',b(`لدونة ومتانة كسر ممتازة في البرودة الشديدة: ${L('> 200 MPa·m½')} ومقاومة شد تتجاوز ${L('1 GPa')} عند ${L('77 K')}.`,'Excellent cryogenic ductility and fracture toughness: above 200 MPa·m½, tensile strength above 1 GPa at 77 K.'),b('الكوبالت مكلف، ومقاومة الخضوع عند حرارة الغرفة متواضعة.','Cobalt is costly; room-temperature yield strength is modest.'),'Gludovatz 2014'],
+ ['Senkov alloy','HfNbTaTiZr',{Hf:1,Nb:1,Ta:1,Ti:1,Zr:1},'BCC',b(`مقاومة خضوع نحو ${L('0.9 GPa')} ولدونة ضغط جيدة (${L('≥ 50%')}) في حرارة الغرفة.`,'About 0.9 GPa yield strength with good compressive ductility (≥ 50%) at room temperature.'),b(`ثقيلة (${L('≈ 9.9 g/cm³')}) وعناصرها مكلفة.`,'Dense (≈ 9.9 g/cm³) with costly elements.'),'Senkov 2011'],
+ ['Refractory','NbMoTaW',{Nb:1,Mo:1,Ta:1,W:1},'BCC',b(`تحتفظ بمقاومة خضوع ${L('405 MPa')} عند ${L('1600 °C')}.`,'Keeps 405 MPa yield strength at 1600 °C.'),b('هشة في حرارة الغرفة وكثيفة جداً. أربعة عناصر فقط.','Brittle at room temperature and very dense. Only four elements.'),'Senkov 2011'],
+ ['Refractory','VNbMoTaW',{V:1,Nb:1,Mo:1,Ta:1,W:1},'BCC',b(`مقاومة خضوع ${L('477 MPa')} عند ${L('1600 °C')}.`,'477 MPa yield strength at 1600 °C.'),b('هشة في حرارة الغرفة وثقيلة.','Brittle at room temperature and heavy.'),'Senkov 2011'],
+ ['Eutectic HEA','AlCoCrFeNi₂.₁',{Al:1,Co:1,Cr:1,Fe:1,Ni:2.1},'FCC + B2',b(`في حالة الصب: إجهاد كسر شد ${L('944 MPa')} واستطالة ${L('25.6%')}. تجمع طوراً ليّناً وآخر قوياً.`,'As cast: 944 MPa fracture stress and 25.6% elongation, combining a ductile and a strong phase.'),b('طوران وليست محلولاً صلباً واحداً.','Two phases, not a single solid solution.'),'Lu 2014'],
+ ['Rare-earth HEA','HoDyYGdTb',{Ho:1,Dy:1,Y:1,Gd:1,Tb:1},'HCP',b('مثال على محلول صلب عالي الإنتروبيا ببنية HCP، يهم الباحثين في الخواص المغناطيسية.','An example of an HCP high-entropy solid solution, of interest for magnetic research.'),b('عناصر أرضية نادرة، وهي بحثية.','Rare-earth elements; research material.'),'Feuerbacher 2015']];
+function mats(k){$$('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===k));
+ $('#mats').innerHTML=MATS.filter(m=>k==='all'||m[3].includes(k)).map(m=>{const s=entropy(norm(m[2]));return`<article class="box"><span class="tag">${m[0]}</span><h3 class="ltr">${m[1]}</h3><p>${b('البنية','Structure')}: <b class="ltr">${m[3]}</b> · ΔS <b class="ltr">${s.toFixed(2)}R</b></p><p>${m[4]}</p><p><small><b>${b('القيد','Limitation')}:</b> ${m[5]}<br><span class="ltr">${m[6]}</span></small></p></article>`}).join('')}
+$('#filt').innerHTML=['all','FCC','BCC','HCP'].map(k=>`<button data-f="${k}">${k==='all'?b('الكل','All'):k}</button>`).join('');
+$$('[data-f]').forEach(x=>x.onclick=()=>mats(x.dataset.f));mats('all');
+
+/* 05 + 06 */
+const PROPS=[['Mechanical Strength',b('تشوّه الشبكة يقوّي المحلول الصلب، والأطوار المتعددة تضيف تقوية. مثال: AlCoCrFeNi₂.₁. لكن القوة العالية قد تأتي مع هشاشة.','Lattice distortion strengthens the solid solution and extra phases add more, e.g. AlCoCrFeNi₂.₁. High strength can come with brittleness.')],
+ ['Wear Resistance',b('الصلابة العالية، خاصة في بعض طلاءات النتريدات والكربيدات عالية الإنتروبيا، تقلل التآكل الميكانيكي. النتيجة تتأثر بظروف الاحتكاك.','High hardness, especially in some high-entropy nitride and carbide coatings, reduces wear. Results depend on the sliding conditions.')],
+ ['Corrosion Resistance',b('عناصر مثل Cr وNi وMo تساعد على تكوين طبقة سطحية واقية. أما انفصال العناصر أو تعدد الأطوار فقد يسبب تآكلاً موضعياً.','Elements such as Cr, Ni and Mo help form a protective surface film. Segregation or multiple phases can cause local corrosion.')],
+ ['Thermal Stability',b('بعض السبائك المقاومة للحرارة تحتفظ بقوتها حتى <span class="ltr">1600 °C</span>، لكنها قد تتأكسد بسرعة في الهواء. يجب إثبات الاستقرار لكل سبيكة.','Some refractory alloys stay strong up to 1600 °C but may oxidise quickly in air. Stability must be shown for each alloy.')]];
+$('#propBtns').innerHTML=PROPS.map((p,i)=>`<button data-pr="${i}">${p[0]}</button>`).join('');
+function prop(i){$$('[data-pr]').forEach((x,j)=>x.classList.toggle('on',i===j));$('#propOut').innerHTML=PROPS[i][1]}
+$$('[data-pr]').forEach((x,i)=>x.onclick=()=>prop(i));prop(0);
+$('#apps').innerHTML=[['Aerospace',b('سبائك النيكل الفائقة وسبائك التيتانيوم','Ni superalloys, Ti alloys'),b('مكوّنات حرارية عالية، وطبقات رابطة للطلاءات الحرارية (AlCoCrFeNi)','Hot-section parts; bond coats for thermal barrier coatings (AlCoCrFeNi)')],
+ ['Automotive',b('الفولاذ وسبائك الألمنيوم','Steels and aluminium alloys'),b('سبائك خفيفة وطلاءات مقاومة للتآكل','Lightweight alloys and wear coatings')],
+ ['Energy Systems',b('الفولاذ المقاوم للصدأ وسبائك النيكل','Stainless steels, Ni alloys'),b('محفزات كهربائية للهيدروجين، مواد بطاريات، خزانات باردة','Hydrogen electrocatalysts, battery materials, cryogenic tanks')],
+ ['Nuclear',b('سبائك الزركونيوم والفولاذ','Zirconium alloys and steels'),b('أغلفة وقود ومكوّنات مواجهة للبلازما تقاوم الإشعاع','Radiation-tolerant cladding and plasma-facing parts')],
+ ['Biomedical',b('Ti-6Al-4V وسبائك CoCr','Ti-6Al-4V, CoCr alloys'),b('غرسات من TiZrNbTaMo وما شابهها، وتحتاج اختبارات توافق حيوي طويلة','Implants such as TiZrNbTaMo; long biocompatibility testing needed')]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* interactive 03 */
+const CASES=[[b('مهندس يحتاج جزءاً إنشائياً يتحمل <span class="ltr">1600 °C</span> في فرن مفرّغ (بلا أكسجين). الوزن ليس أولوية.','A structural part must carry load at 1600 °C inside a vacuum furnace. Weight is not a priority.'),
+  [['CoCrFeMnNi','FCC',b('ممتازة في البرودة','Superb when cold'),b(`ينصهر قرب ${L('1300 °C')}`,'Melts near 1300 °C'),b('تنصهر قبل الوصول لحرارة التشغيل.','It melts before reaching service temperature.')],['VNbMoTaW','BCC',b(`${L('477 MPa')} عند ${L('1600 °C')}`,'477 MPa at 1600 °C'),b('هشة وثقيلة','Brittle, heavy'),b('صحيح: تحتفظ بقوتها عند 1600 °C، وغياب الأكسجين يتجنب ضعفها في الأكسدة. انتبه لهشاشتها عند التركيب.','Correct: it stays strong at 1600 °C and vacuum avoids its oxidation weakness. Mind the room-temperature brittleness.')],['AlCoCrFeNi₂.₁','FCC+B2',b('قوية ولدنة بحرارة الغرفة','Strong, ductile at RT'),b(`لا تناسب ${L('1600 °C')}`,'Unsuited to 1600 °C'),b('خواصها الجيدة في حرارة الغرفة لا تعني تحمّل 1600 °C.','Good room-temperature properties do not mean it survives 1600 °C.')]],1],
+ [b('بطانة خزان هيدروجين سائل: الأهم ألا ينكسر الخزان فجأة في البرودة الشديدة.','A liquid-hydrogen tank liner: it must not fracture suddenly in extreme cold.'),
+  [['CoCrFeMnNi','FCC',b(`${L('> 200 MPa·m½')} عند ${L('77 K')}`,'Above 200 MPa·m½ at 77 K'),b('فيها كوبالت مكلف','Costly cobalt'),b('صحيح: متانتها ولدونتها في البرودة ممتازة. قبل الاستخدام يجب أيضاً اختبار أثر الهيدروجين، والصناعة تستخدم اليوم سبائك تقليدية.','Correct: outstanding cold toughness. Hydrogen effects still need testing, and industry uses conventional alloys today.')],['NbMoTaW','BCC',b('قوية جداً بالحرارة','Very strong when hot'),b('هشة بحرارة الغرفة','Brittle at RT'),b('هشة حتى في حرارة الغرفة، وهذا خطر جداً لخزان.','Brittle even at room temperature, which is dangerous for a tank.')],['VNbMoTaW','BCC',b('صلادة عالية','High hardness'),b('هشة وثقيلة','Brittle, heavy'),b('الصلادة لا تعني المتانة ضد الكسر.','Hardness is not fracture toughness.')]],0],
+ [b('قطعة مصبوبة تعمل في حرارة الغرفة وتحتاج قوة شد ولدونة معاً.','A cast part for room-temperature service needing both tensile strength and ductility.'),
+  [['NbMoTaW','BCC',b('قوة ضغط عالية','High compressive strength'),b('هشة','Brittle'),b('هشاشتها تستبعدها عند الحاجة للدونة.','Its brittleness rules it out when ductility is needed.')],['CoCrFeMnNi','FCC',b('لدنة جداً','Very ductile'),b('خضوع متواضع بحرارة الغرفة','Modest yield at RT'),b('لدنة لكن مقاومتها للخضوع في حرارة الغرفة متواضعة.','Ductile, but its room-temperature yield strength is modest.')],['AlCoCrFeNi₂.₁','FCC+B2',L('944 MPa, 25.6%'),b('طوران','Two phases'),b('صحيح: البنية اليوتكتيكية تجمع القوة واللدونة وهي جيدة القابلية للصب.','Correct: the eutectic structure combines strength and ductility and casts well.')]],2]];
+$('#cases').innerHTML=CASES.map((c,i)=>`<div class="box" style="margin-bottom:14px"><p><b>${i+1}.</b> ${c[0]}</p><div class="scroll"><table><tr><th>${b('المادة','Material')}</th><th>${b('البنية','Structure')}</th><th>${b('الميزة','Strength')}</th><th>${b('القيد','Limit')}</th></tr>${c[1].map(m=>`<tr><td class="ltr">${m[0]}</td><td><span class="ltr">${m[1]}</span></td><td>${m[2]}</td><td>${m[3]}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:10px">${b('اختر:','Choose:')}${c[1].map((m,j)=>`<button data-c="${i}-${j}"><span class="ltr">${m[0]}</span></button>`).join('')}</div><div id="c${i}" aria-live="polite"></div></div>`).join('');
+$$('[data-c]').forEach(x=>x.onclick=()=>{const[i,j]=x.dataset.c.split('-').map(Number),c=CASES[i];$$(`[data-c^="${i}-"]`).forEach(y=>y.classList.toggle('on',y===x));$('#c'+i).innerHTML=`<div class="res ${j===c[2]?'good':'no'}">${c[1][j][4]}</div>`});
+
+/* 07 quiz: [question, options, correct, explanation] */
+const Q=[[b('ما أقرب تعريف لسبيكة HEA؟','Which best defines an HEA?'),[b('عنصر أساسي مع إضافات صغيرة','One base element with small additions'),b('خمسة عناصر رئيسية أو أكثر بنسب متقاربة','Five or more principal elements in similar amounts'),b('أي سبيكة تتحمل الحرارة','Any heat-resistant alloy')],1,b('المعيار هو تعدد العناصر الرئيسية، لا الخاصية.','The criterion is composition, not a property.')],
+ [b('ΔSmix لسبيكة خماسية متساوية النسب تقريباً:','ΔSmix of an equimolar five-element alloy is about:'),[L('0.69R'),L('1.10R'),L('1.61R')],2,L('R ln 5 = 1.61R')],
+ [b('أي تأثير لم يثبت تجريبياً بشكل عام؟','Which effect is not generally established?'),[b('الانتشار البطيء','Sluggish diffusion'),b('تشوّه الشبكة','Lattice distortion'),b('لا شيء، كلها مثبتة بالقدر نفسه','None; all are equally proven')],0,b('بيانات الانتشار لم تدعمه.','Diffusion data have not supported it.')],
+ [b('لماذا يزيد تشوّه الشبكة المقاومة؟','Why does lattice distortion add strength?'),[b('لأنه يلغي الانخلاعات','It removes dislocations'),b('لأنه يعيق حركة الانخلاعات','It hinders dislocation motion'),b('لأنه يقلل عدد الذرات','It reduces the number of atoms')],1,b('الإجهادات الموضعية تعيق الانخلاعات ولا تلغيها.','Local strain fields impede dislocations.')],
+ [b('هل ارتفاع الإنتروبيا يضمن محلولاً صلباً واحداً؟','Does high entropy guarantee one solid solution?'),[b('نعم دائماً','Yes, always'),b('لا، للإنثالبي وفرق الحجم دور أيضاً','No: enthalpy and size mismatch matter too'),b('نعم إذا زادت العناصر عن خمسة','Yes, above five elements')],1,b('ΔH وδ يؤثران في الأطوار المتكوّنة.','ΔH and δ also control phases.')],
+ [b('ما البنية المعروفة لسبيكة Cantor؟','What is the structure of the Cantor alloy?'),['BCC','FCC','HCP'],1,b('محلول صلب FCC.','An FCC solid solution.')],
+ [b('ماذا يحدث غالباً عند زيادة Al في AlxCoCrFeNi؟','Adding Al to AlxCoCrFeNi tends to:'),[b('تتجه البنية نحو BCC','Push the structure toward BCC'),b('تتجه البنية نحو HCP','Push it toward HCP'),b('لا يتغير شيء','Change nothing')],0,b('ينخفض VEC فتُفضّل BCC.','VEC drops, favouring BCC.')],
+ [b('أي عبارة صحيحة عن التطبيقات؟','Which statement about applications is true?'),[b('HEAs هي المادة القياسية لشفرات التوربين','HEAs are the standard turbine blade material'),b('معظمها ما زال في مرحلة البحث والتطوير','Most are still at research and development stage'),b('لا توجد أي دراسات تطبيقية','No applied studies exist')],1,b('لم يظهر بعد تطبيق تجاري رئيسي واضح.','No clear major commercial application yet.')]];
+let right=0,done=0;
+function quiz(){right=done=0;const sc=()=>$('#score').textContent=`${right} / ${Q.length}`;sc();
+ $('#quiz').innerHTML=Q.map((q,i)=>`<div class="box"><p><b>${i+1}.</b> ${q[0]}</p>${q[1].map((o,j)=>[Math.random(),`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`]).sort((a,c)=>a[0]-c[0]).map(a=>a[1]).join('')}<div aria-live="polite" id="q${i}"></div></div>`).join('');
+ $$('[data-q]').forEach(x=>x.onclick=()=>{const i=+x.dataset.q,j=+x.dataset.o,q=Q[i],all=$$(`[data-q="${i}"]`);all.forEach(y=>y.disabled=true);all.find(y=>+y.dataset.o===q[2]).classList.add('right');if(j===q[2])right++;else x.classList.add('wrong');$('#q'+i).innerHTML=`<div class="res ${j===q[2]?'good':'no'}">${q[3]}</div>`;sc()})}
+$('#retry').onclick=quiz;quiz();
+const CH=[[b('احسب ΔSmix (بوحدة R) لسبيكة من أربعة عناصر متساوية.','Calculate ΔSmix (in units of R) for four equal elements.'),Math.log(4),.02,b(`${L('ln 4 = 1.39R')}: أقل من ${L('1.5R')}.`,'ln 4 = 1.39R, below 1.5R.')],
+ [b('احسب ΔSmix (بوحدة R) لمحلول <span class="ltr">Fe 50% + Ni 50%</span>.','Calculate ΔSmix (in units of R) for 50% Fe + 50% Ni.'),Math.log(2),.02,b(`${L('ln 2 = 0.69R')}: إنتروبيا منخفضة.`,'ln 2 = 0.69R, low entropy.')],
+ [b('احسب VEC لسبيكة CoCrFeMnNi المتساوية (Co=9, Cr=6, Fe=8, Mn=7, Ni=10).','Calculate VEC for equimolar CoCrFeMnNi (Co=9, Cr=6, Fe=8, Mn=7, Ni=10).'),8,.05,b('VEC = 8، وهذا يتفق مع بنية FCC.','VEC = 8, consistent with FCC.')]];
+$('#chal').innerHTML=CH.map((c,i)=>`<form class="box" data-ch="${i}"><p>${c[0]}</p><div class="row"><input type="number" step="any" id="in${i}" aria-label="answer" required><button><span class="ar">تحقق</span><span class="en">Check</span></button></div><div aria-live="polite" id="ch${i}"></div></form>`).join('');
+$$('[data-ch]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=+f.dataset.ch,c=CH[i],ok=Math.abs(+$('#in'+i).value-c[1])<=c[2];$('#ch'+i).innerHTML=`<div class="res ${ok?'good':'no'}">${ok?c[3]:b('ليست صحيحة بعد. استخدم القانون وحاول مجدداً.','Not yet. Use the formula and try again.')}</div>`});
+
+function loop(t){if(cur==='discover')drawHero(t);if(cur==='understand')drawDiff(t);if(!still)requestAnimationFrame(loop)}
+if(still)$$('[data-hero]').forEach(x=>x.addEventListener('click',()=>drawHero(0)));
+addEventListener('resize',()=>{drawDist();drawCock();drawCell();drawLat()});
+addEventListener('hashchange',()=>{if(still){drawHero(0);drawDiff(0)}});
+setLang(lang);show(location.hash.slice(1));requestAnimationFrame(loop);
+if(document.fonts)document.fonts.ready.then(()=>{drawCock()});
+})();
+</script>
+
+</body>
+</html>
